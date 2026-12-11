@@ -39,8 +39,9 @@ header h1{font-size:20px;margin:0}
 </style>
 <header>
   <h1>EUR/USD</h1>
-  <span id="px" class="num">—</span><span id="chg" class="num"></span>
+  <span id="px" class="num" title="آخر سعر بالتحليل">—</span><span id="chg" class="num"></span>
   <span id="conn"><i></i><span id="connt">جاري التحميل…</span><span id="clk" class="num"></span></span>
+  <span id="nxt" class="mu" style="width:100%;font-size:12px"></span>
 </header>
 
 <style>
@@ -59,6 +60,8 @@ header h1{font-size:20px;margin:0}
 .chip.amb{background:#f5a5241c}.chip.amb b{background:var(--warn)}
 .chip.grn{background:#19c37d1c}.chip.grn b{background:var(--buy)}
 .rec{font-size:13px;color:var(--mute);margin-top:6px}
+.liqt{font-size:14px;margin-top:8px;padding:10px 12px;border-radius:12px;background:#4cc3ff14;border:1px solid #4cc3ff33}
+.liqt b{color:#4cc3ff}
 </style>
 <section class="card ver" id="ver">
   <div class="arrow"><svg viewBox="0 0 24 24" id="arw"><path d="M12 3l7 8h-4.5v10h-5V11H5z" fill="currentColor"/></svg></div>
@@ -70,6 +73,7 @@ header h1{font-size:20px;margin:0}
   </div>
   <div style="grid-column:1/-1">
     <div class="chip" id="chip"><b></b><span id="sest">—</span></div>
+    <div class="liqt" id="liqt"></div>
     <div class="rec" id="rec"></div>
   </div>
 </section>
@@ -102,6 +106,8 @@ button:focus-visible,select:focus-visible{outline:2px solid #7fa2ff;outline-offs
 .chartbox{position:relative;height:min(62vh,560px);min-height:360px;border:1px solid var(--line);border-radius:14px;overflow:hidden;direction:ltr}
 #chart{position:absolute;inset:0}
 .pane{position:absolute;inset:0;display:none}.pane.on{display:block}
+.clg{position:absolute;top:6px;left:8px;right:70px;z-index:3;display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;color:#c9d2ea;pointer-events:none;direction:rtl}
+.clg span::before{content:"";display:inline-block;width:10px;height:3px;margin-inline-end:4px;vertical-align:middle;background:var(--c)}
 .mode{display:flex;gap:6px;margin-top:12px;background:#ffffff0a;border:1px solid var(--line);border-radius:12px;padding:4px}
 .mode button{flex:1;min-height:40px;border:0;border-radius:9px;background:transparent;color:var(--mute);font:600 13px "IBM Plex Sans Arabic",sans-serif;cursor:pointer}
 .mode button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -110,7 +116,7 @@ nav[hidden]{display:none}
 </style>
 <div class="mode" role="group" aria-label="نوع الجارت"><button id="mTV" aria-pressed="true">الأسعار الحقيقية (TradingView)</button><button id="mPA" aria-pressed="false">جارت التحليل (بالعلامات)</button></div>
 <nav id="tabs" aria-label="الفريم" hidden></nav>
-<div class="chartbox"><div id="tv" class="pane on"><div id="tvc" style="position:absolute;inset:0"></div></div><div id="pa" class="pane"><div id="chart"></div></div><div id="msg"></div></div>
+<div class="chartbox"><div id="tv" class="pane on"><div id="tvc" style="position:absolute;inset:0"></div></div><div id="pa" class="pane"><div id="chart"></div><div class="clg"><span style="--c:#4cc3ff">سيولة فوگ القمم</span><span style="--c:#d17bff">سيولة تحت القيعان</span><span style="--c:#6b7591">اتسحبت</span><span style="--c:rgba(25,195,125,.6)">وقت السيولة العالية</span><span style="--c:rgba(245,165,36,.7)">افتتاح لندن</span></div></div><div id="msg"></div></div>
 
 <style>
 .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px}
@@ -120,6 +126,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:start}
 th{color:var(--mute);font-weight:600;font-size:12px}
 td.n{text-align:end}
+.lqu{color:#4cc3ff}.lqd{color:#d17bff}
 .tag{font-size:11px;padding:1px 6px;border-radius:6px;background:#f5a52433;color:var(--warn);margin-inline-start:6px}
 .st{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:14px}
 .st dt{color:var(--mute)}.st dd{margin:0}
@@ -134,6 +141,9 @@ select{height:44px;font-size:16px;border-radius:10px;border:1px solid var(--line
 .note{font-size:12px;color:var(--mute);margin:12px 2px 0}
 </style>
 <div class="grid">
+  <section class="card"><h2>خريطة السيولة (15 دقيقة)</h2>
+    <p class="note" style="margin:0 0 8px">السيولة = أوامر الستوب المتجمعة فوگ القمم وتحت القيعان اللي بعد ما انضربت. السعر ينجذب إلها، ولمن يضربها (يسحبها) غالباً يرتد أو يكمل بقوة.</p>
+    <table><thead><tr><th>المكان</th><th style="text-align:end">السعر</th><th style="text-align:end">المسافة</th><th>الحالة</th></tr></thead><tbody id="lqt"></tbody></table></section>
   <section class="card"><h2>هيكل السوق</h2><dl class="st" id="stc"></dl></section>
   <section class="card"><h2>آخر الأحداث (15 دقيقة)</h2><table><thead><tr><th>الوقت</th><th>الحدث</th><th style="text-align:end">المستوى</th></tr></thead><tbody id="evt"></tbody></table></section>
   <section class="card"><h2>المستويات المهمة</h2>
@@ -153,7 +163,7 @@ select{height:44px;font-size:16px;border-radius:10px;border:1px solid var(--line
       <button id="tds" class="btn">حفظ</button></div>
     <p class="note" id="tdst" style="margin-top:6px"></p></section>
 </div>
-<p class="note">"بلش يصعد/ينزل" معناها السعر سكّر شمعة دقيقة فوگ أعلى (أو جوه أدنى) سعر بآخر 10 دقائق، وتنلغي أول ما يسكّر راجع ورا آخر قيعان (أو قمم) قريبة. الاتجاه العام يعتمد على السعر نفسه: قمم وقيعان مؤكدة بـ3 شموع، وكسر بإغلاق شمعة، وسحب سيولة (ذيل يطلع برا المستوى والشمعة تسكّر راجعة). أوقات الجلسات تنحسب بساعة لندن ونيويورك، فتتعدل ويا التوقيت الصيفي. الجارت الحقيقي من TradingView. وجارت التحليل ياخذ شموعه من Twelve Data (يورو دولار حقيقي) إذا حطيت المفتاح، والتحديث كل ثانية من بينانس بعد تصحيحه على السعر الحقيقي. وبدون مفتاح يرجع لبيانات EUR/USDT ببينانس. شموع 4 ساعات واليومي مضبوطة على توقيت MT5 (اليوم يبدي ويا إغلاق نيويورك)، وشموع العطلة مشالة. وأسعار المستويات ممكن تختلف كم نقطة عن منصتك، فاعتمد على المسافة بالنقاط. هذي أداة قراءة للسوق، مو توصية ولا ضمان.</p>
+<p class="note">"بلش يصعد/ينزل" معناها السعر سكّر شمعة ربع ساعة فوگ أعلى (أو جوه أدنى) سعر بآخر ساعتين، وتنلغي أول ما يسكّر راجع ورا آخر قيعان (أو قمم) قريبة. الاتجاه العام يعتمد على السعر نفسه: قمم وقيعان مؤكدة بـ3 شموع، وكسر بإغلاق شمعة، وسحب سيولة (ذيل يطلع برا المستوى والشمعة تسكّر راجعة). أوقات الجلسات تنحسب بساعة لندن ونيويورك، فتتعدل ويا التوقيت الصيفي. الجارت الحقيقي من TradingView. والتحليل وجارت التحليل ياخذون شموع اليورو دولار الحقيقية من Twelve Data بس (بدون بينانس نهائياً)، ويتحدثون كل دقيقتين حتى ما يخلص الحد المجاني. الحركة اللحظية كل ثانية تشوفها بجارت TradingView. شموع 4 ساعات واليومي مضبوطة على توقيت MT5 (اليوم يبدي ويا إغلاق نيويورك)، وشموع العطلة مشالة. وأسعار المستويات ممكن تختلف كم نقطة عن منصتك، فاعتمد على المسافة بالنقاط. هذي أداة قراءة للسوق، مو توصية ولا ضمان.</p>
 </div>
 
 <script src="https://s3.tradingview.com/tv.js"></script>
@@ -230,30 +240,45 @@ function verdict(s1h,s15,lastEv,ses){let sc=0;const why=[];
  const dir=sc>=2?1:sc<=-2?-1:0;return{sc,dir,why,caution:ses&&ses.lvl>=2}}
 
 // live movement engine on closed 1m candles: "started rising/falling" vs flat
-function movement(b,N=10){if(!b||b.length<N+5)return null;const n=b.length-1;let st=0,si=-1,sp=0,inv=0,ext=0,ei=-1;const TH=0.00003;
+function movement(b,N=10,stall=15){if(!b||b.length<N+5)return null;const n=b.length-1;let st=0,si=-1,sp=0,inv=0,ext=0,ei=-1;const TH=0.00003;
  for(let i=N;i<n;i++){let hp=-Infinity,lp=Infinity;for(let j=i-N;j<i;j++){if(b[j].h>hp)hp=b[j].h;if(b[j].l<lp)lp=b[j].l}
   const c=b[i].c,l3=Math.min(b[i].l,b[i-1].l,b[i-2].l),h3=Math.max(b[i].h,b[i-1].h,b[i-2].h);
   if(c>hp+TH&&st!==1){st=1;si=i;sp=c;inv=l3;ext=b[i].h;ei=i}
   else if(c<lp-TH&&st!==-1){st=-1;si=i;sp=c;inv=h3;ext=b[i].l;ei=i}
-  else if(st===1){if(c<inv){st=0}else{if(b[i].h>ext){ext=b[i].h;ei=i}inv=Math.max(inv,Math.min(b[i].l,b[i-1].l,b[i-2].l,b[i-3].l,b[i-4].l));if(i-ei>15)st=0}}
-  else if(st===-1){if(c>inv){st=0}else{if(b[i].l<ext){ext=b[i].l;ei=i}inv=Math.min(inv,Math.max(b[i].h,b[i-1].h,b[i-2].h,b[i-3].h,b[i-4].h));if(i-ei>15)st=0}}}
+  else if(st===1){if(c<inv){st=0}else{if(b[i].h>ext){ext=b[i].h;ei=i}inv=Math.max(inv,Math.min(b[i].l,b[i-1].l,b[i-2].l,b[i-3].l,b[i-4].l));if(i-ei>stall)st=0}}
+  else if(st===-1){if(c>inv){st=0}else{if(b[i].l<ext){ext=b[i].l;ei=i}inv=Math.min(inv,Math.max(b[i].h,b[i-1].h,b[i-2].h,b[i-3].h,b[i-4].h));if(i-ei>stall)st=0}}}
  const live=b[n].c;if(st===1&&live<inv)st=0;if(st===-1&&live>inv)st=0;
  if(!st)return{st:0};const mins=Math.max(1,(b[n].t-b[si].t)/60);const mv=(live-b[si-0].o)*1e4;
  return{st,t:b[si].t,from:b[si].o,move:(live-b[si].o)*1e4,speed:Math.abs((live-b[si].o)*1e4)/mins,inv}}
+// liquidity pools: untaken swing highs (buy-side) / lows (sell-side), equal highs/lows clustered
+function pools(b,n=3,look=300,tol=0.0002){if(!b||b.length<2*n+5)return[];const{H,L}=pivots(b,n);const st=Math.max(0,b.length-look);const out=[];
+ const scan=(P,side)=>{for(const p of P){if(p.i<st||p.c>=b.length)continue;let j=-1;for(let k=p.i+1;k<b.length;k++){if(side>0?b[k].h>p.v+0.00003:b[k].l<p.v-0.00003){j=k;break}}
+   out.push({side,v:p.v,i0:p.i,t0:b[p.i].t,i1:j,t1:j>=0?b[j].t:null,n:1})}};
+ scan(H,1);scan(L,-1);
+ // cluster active pools that sit within tol of each other (equal highs/lows)
+ const act=out.filter(p=>p.i1<0).sort((a,c)=>a.v-c.v);const res=out.filter(p=>p.i1>=0);
+ for(let k=0;k<act.length;k++){const p=act[k];const last=res.length?res[res.length-1]:null;
+   if(last&&last.i1<0&&last.side===p.side&&Math.abs(last.v-p.v)<=tol){last.n++;if(p.side>0)last.v=Math.max(last.v,p.v);else last.v=Math.min(last.v,p.v);last.t0=Math.min(last.t0,p.t0);last.i0=Math.min(last.i0,p.i0)}else res.push(Object.assign({},p))}
+ return res}
+// liquidity phase of the day by London / New York clocks
+function liqPhase(ms){const lo=tzParts(ms,"Europe/London"),ny=tzParts(ms,"America/New_York");const L=minsOf(lo),N=minsOf(ny);
+ const wk=ny.wd==="Sat"||(ny.wd==="Sun"&&N<1020)||(ny.wd==="Fri"&&N>=1020);if(wk)return{k:"off",lvl:0};
+ if(L>=480&&L<600)return{k:"lopen",lvl:2};if(L>=600&&L<720)return{k:"lon",lvl:2};if(L>=720&&L<780)return{k:"lunch",lvl:1};
+ if(N>=480&&N<660)return{k:"ovl",lvl:3};if(L>=780&&N<480)return{k:"lon",lvl:2};if(N>=660&&N<960)return{k:"nyaft",lvl:1};return{k:"low",lvl:0}}
 
-const OFF=3*3600,SYM="EURUSDT";
-const TFS=[["1m","1 دقيقة"],["5m","5 دقائق"],["15m","15 دقيقة"],["1h","ساعة"],["4h","4 ساعات"],["1d","يومي"]];
-const SIG=["5m","15m","1h","4h"];
-const REST=["https://data-api.binance.vision","https://api.binance.com","https://api1.binance.com"];
-const WSS=["wss://data-stream.binance.vision/stream","wss://stream.binance.com:9443/stream"];
+const OFF=3*3600;
+const TFS=[["15m","15 دقيقة"],["1h","ساعة"],["4h","4 ساعات"],["1d","يومي"]];
+const SIG=["15m","1h","4h"];
 const bars={};let view="15m",fund=0,plat=2,lastV=null,mode="tv",lastMv={st:0};
-let tdKey="",tdOn=false,off=null,lastBn=null;try{tdKey=localStorage.getItem("eu-td")||""}catch(_){}
+let tdKey="";try{tdKey=localStorage.getItem("eu-td")||""}catch(_){}
 const TDI={"1m":"1min","5m":"5min","15m":"15min","1h":"1h"};
-async function td(p){const r=await fetch("https://api.twelvedata.com"+p+(p.includes("?")?"&":"?")+"apikey="+encodeURIComponent(tdKey),{cache:"no-store"});const j=await r.json();if(!j||j.status==="error"||j.code)throw new Error((j&&j.message)||"خطأ من Twelve Data");return j}
+const dayKey=()=>"eu-tdc-"+new Date().toISOString().slice(0,10);
+function credits(){try{return +(localStorage.getItem(dayKey())||0)}catch(_){return 0}}
+function spend(){try{localStorage.setItem(dayKey(),String(credits()+1))}catch(_){}}
+async function td(p){spend();const r=await fetch("https://api.twelvedata.com"+p+(p.includes("?")?"&":"?")+"apikey="+encodeURIComponent(tdKey),{cache:"no-store"});const j=await r.json();if(!j||j.status==="error"||j.code)throw new Error((j&&j.message)||"خطأ من Twelve Data");return j}
 const tdTime=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})(?: (\d{2}):(\d{2}):(\d{2}))?$/.exec(s);return m?Date.UTC(+m[1],m[2]-1,+m[3],+(m[4]||0),+(m[5]||0),+(m[6]||0))/1000:NaN};
 async function loadTD(iv){const j=await td("/time_series?symbol=EUR/USD&interval="+TDI[iv]+"&outputsize="+(iv==="1h"?2000:800)+"&timezone=UTC&order=asc");
   const v=(j.values||[]).map(x=>({t:tdTime(x.datetime),o:+x.open,h:+x.high,l:+x.low,c:+x.close})).filter(b=>isFinite(b.t)&&!isWk(b.t));if(!v.length)throw new Error("ما رجعت شموع");bars[iv]=v}
-async function calib(){const [t,b]=await Promise.all([td("/price?symbol=EUR/USD"),getJSON("/api/v3/ticker/price?symbol="+SYM)]);const o=+t.price-(+b.price);if(isFinite(o))off=o}
 const tdMsg=t=>{$("tdst").textContent=t};
 try{const s=JSON.parse(localStorage.getItem("eu-pa")||"{}");if(s.view&&TFS.some(t=>t[0]==s.view))view=s.view;if(typeof s.fund=="number")fund=s.fund;if(s.plat==2||s.plat==3)plat=s.plat}catch(e){}
 const save=()=>{try{localStorage.setItem("eu-pa",JSON.stringify({view,fund,plat}))}catch(e){}};
@@ -271,52 +296,60 @@ const chart=LightweightCharts.createChart($("chart"),{autoSize:true,
   rightPriceScale:{borderColor:"#1c2f63",scaleMargins:{top:.1,bottom:.1}},
   timeScale:{borderColor:"#1c2f63",timeVisible:true,secondsVisible:false,rightOffset:12},
   crosshair:{mode:0},localization:{priceFormatter:f5}});
+const bgS=chart.addHistogramSeries({priceScaleId:"bg",priceFormat:{type:"volume"},lastValueVisible:false,priceLineVisible:false});
+chart.priceScale("bg").applyOptions({scaleMargins:{top:0,bottom:0},visible:false});
 const cs=chart.addCandlestickSeries({upColor:"#19c37d",downColor:"#ef3b6a",borderVisible:false,wickUpColor:"#19c37d",wickDownColor:"#ef3b6a",priceFormat:{type:"price",precision:5,minMove:0.00001}});
 const cd=b=>({time:b.t+OFF,open:b.o,high:b.h,low:b.l,close:b.c});
+const PLS=[];for(let i=0;i<9;i++)PLS.push(chart.addLineSeries({lineWidth:2,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,pointMarkersVisible:false}));
+const PHC={ovl:"rgba(25,195,125,.13)",lopen:"rgba(245,165,36,.12)",lon:"rgba(25,195,125,.07)",lunch:"rgba(127,162,255,.05)",nyaft:"rgba(127,162,255,.05)",low:"rgba(0,0,0,0)",off:"rgba(0,0,0,0)"};
+const phCache=new Map();const phOf=t=>{let p=phCache.get(t);if(!p){p=liqPhase(t*1000).k;phCache.set(t,p)}return p};
+function snapT(a,t){let lo=0,hi=a.length-1,r=0;while(lo<=hi){const m=(lo+hi)>>1;if(a[m].t<=t){r=m;lo=m+1}else hi=m-1}return a[r].t}
+function drawLiq(pl,px){const a=bars[view];const intr=["15m","1h"].includes(view);
+  if(mode!=="pa"||!a||!a.length||!intr){bgS.setData([]);PLS.forEach(x=>x.setData([]));return}
+  bgS.setData(a.map(b=>({time:b.t+OFF,value:1,color:PHC[phOf(b.t)]})));
+  const sel=pl.slice(0,9);PLS.forEach((ls,i)=>{const p=sel[i];if(!p){ls.setData([]);return}
+    const t0=snapT(a,p.t0),t1=p.t1?snapT(a,p.t1):a.at(-1).t;if(t1<t0||p.t0<a[0].t&&p.t1&&p.t1<a[0].t){ls.setData([]);return}
+    const col=p.t1?"#6b7591":p.side>0?"#4cc3ff":"#d17bff";
+    ls.applyOptions({color:col,lineWidth:p.t1?1:2,lineStyle:p.t1?2:0,lastValueVisible:!p.t1,title:p.t1?"":(p.side>0?"سيولة فوگ":"سيولة تحت")+(p.n>1?" ×"+p.n:"")});
+    ls.setData(t1>t0?[{time:t0+OFF,value:p.v},{time:t1+OFF,value:p.v}]:[{time:t0+OFF,value:p.v}])})}
 const PL={pdh:["أعلى أمس","#ef3b6a",0],pdl:["أدنى أمس","#19c37d",0],dop:["افتتاح اليوم","#c9d2ea",2],ah:["آسيا أعلى","#f5a524",2],al:["آسيا أدنى","#f5a524",2]};
 const lines={};
 function setLines(lv){for(const k in PL){const v=lv[k];if(v==null||!isFinite(v)){if(lines[k]){cs.removePriceLine(lines[k]);delete lines[k]}continue}
   if(lines[k])lines[k].applyOptions({price:v});else lines[k]=cs.createPriceLine({price:v,color:PL[k][1],lineWidth:1,lineStyle:PL[k][2],axisLabelVisible:true,title:PL[k][0]})}}
 function drawView(fit){if(mode!=="pa")return;const a=bars[view];if(!a||!a.length){msg("جاري تحميل البيانات…");return}msg("");cs.setData(a.map(cd));if(fit)chart.timeScale().scrollToRealTime()}
 
-// data
-async function getJSON(p){let err;for(const h of REST){try{const r=await fetch(h+p,{cache:"no-store"});if(r.ok)return await r.json();err=new Error("HTTP "+r.status)}catch(e){err=e}}throw err}
-const kb=k=>({t:k[0]/1000,o:+k[1],h:+k[2],l:+k[3],c:+k[4]});
+// data: Twelve Data only (real EUR/USD), no Binance
 function isWk(ts){const p=tzParts(ts*1000,"America/New_York"),N=p.h*60+p.m;return p.wd==="Sat"||(p.wd==="Sun"&&N<1020)||(p.wd==="Fri"&&N>=1020)}
-async function load(iv){if(iv==="4h"||iv==="1d"){derive();return}
-  if(tdOn){await loadTD(iv);return}
-  let d=await getJSON("/api/v3/klines?symbol="+SYM+"&interval="+iv+"&limit="+(iv==="1h"?1000:800));
-  if(iv==="1h"&&d.length){try{const o=await getJSON("/api/v3/klines?symbol="+SYM+"&interval=1h&limit=1000&endTime="+(d[0][0]-1));d=o.concat(d)}catch(_){}}
-  bars[iv]=d.map(kb).filter(b=>!isWk(b.t))}
+function agg(src,sec){const out=[];let cur=null;for(const b of src){const st=Math.floor(b.t/sec)*sec;if(!cur||cur.t!==st){cur={t:st,o:b.o,h:b.h,l:b.l,c:b.c};out.push(cur)}else{cur.h=Math.max(cur.h,b.h);cur.l=Math.min(cur.l,b.l);cur.c=b.c}}return out}
 // MT5-style 4h/1d: trading day starts 17:00 New York (server GMT+2/+3), built from 1h
 function derive(){const h=bars["1h"];if(!h||!h.length)return;for(const[iv,len] of [["4h",240],["1d",1440]]){const out=[];let cur=null;
   for(const b of h){const p=tzParts(b.t*1000,"America/New_York");const sh=(p.h*60+p.m+420)%1440;const st=b.t-((sh%len)*60);
     if(!cur||cur.t!==st){cur={t:st,o:b.o,h:b.h,l:b.l,c:b.c};out.push(cur)}else{cur.h=Math.max(cur.h,b.h);cur.l=Math.min(cur.l,b.l);cur.c=b.c}}
   bars[iv]=out}}
-async function startTD(){if(!tdKey){tdOn=false;tdMsg("الشموع حالياً من بينانس (تقريبية). حط مفتاح Twelve Data حتى تصير مطابقة لـ TradingView.");return}
-  tdMsg("جاري الاتصال بـ Twelve Data…");tdOn=true;
-  try{await calib();await Promise.all(["1h","1m","5m","15m"].map(loadTD));derive();tdMsg("✓ الشموع من سعر اليورو دولار الحقيقي (Twelve Data)، والتحديث اللحظي متصحح عليه. فرق بينانس الحالي: "+(off*1e4).toFixed(1)+" نقطة.");return true}
-  catch(e){tdOn=false;off=null;tdMsg("ما اشتغل Twelve Data ("+e.message+"). رجعت لبيانات بينانس. تأكد من المفتاح، أو إن الحد اليومي ما خلص.");return false}}
-async function loadAll(){if(tdOn&&bars["1h"]){try{await Promise.all(["1h","1m","5m","15m"].map(loadTD));derive();return true}catch(e){tdMsg("تعذر تحديث شموع Twelve Data ("+e.message+")، الصفحة تكمل بالتحديث اللحظي.");return true}}
-  const need=["1h",...new Set(["1m","5m","15m",view].filter(x=>x!=="4h"&&x!=="1d"&&x!=="1h"))];const r=await Promise.allSettled(need.map(load));derive();
-  if(r.every(x=>x.status=="rejected")){conn("err","تعذر الاتصال");msg("ما گدرت أجيب البيانات. تأكد من الإنترنت، أو إن الصفحة مفتوحة من رابط بالمتصفح مو من داخل تطبيق.");return false}return true}
-function upsert(iv,k){if(tdOn)return;const a=bars[iv];if(!a)return;const b={t:k.t/1000,o:+k.o,h:+k.h,l:+k.l,c:+k.c};const L=a[a.length-1];
-  if(isWk(b.t))return;if(L&&L.t===b.t)a[a.length-1]=b;else if(!L||b.t>L.t){a.push(b);if(a.length>2100)a.shift()}else return;dirty=true}
-const STEP={"1m":60,"5m":300,"15m":900,"1h":3600,"4h":14400,"1d":86400};let dirty=false,lastTick=0;
-function trade(p,T){lastBn=p;if(tdOn){if(off==null)return;p=Math.round((p+off)*1e5)/1e5}const ts=T/1000;if(isWk(ts))return;lastTick=Date.now();for(const iv in bars){if(iv==="4h"||iv==="1d")continue;const a=bars[iv];if(!a||!a.length)continue;const L=a[a.length-1],st=STEP[iv],t0=Math.floor(ts/st)*st;
-  if(t0===L.t){L.c=p;if(p>L.h)L.h=p;if(p<L.l)L.l=p}else if(t0>L.t){a.push({t:t0,o:p,h:p,l:p,c:p});if(a.length>2100)a.shift()}}dirty=true}
-let ws=null,wsI=0,retry=1000,pollT=null;
-function connect(){try{ws&&ws.close()}catch(e){}
-  ws=new WebSocket(WSS[wsI%WSS.length]+"?streams="+["1m","5m","15m","1h"].map(t=>SYM.toLowerCase()+"@kline_"+t).join("/")+"/"+SYM.toLowerCase()+"@aggTrade");let op=false;
-  ws.onopen=()=>{op=true;retry=1000;conn("on","مباشر");if(pollT){clearInterval(pollT);pollT=null}};
-  ws.onmessage=e=>{try{const m=JSON.parse(e.data),d=m.data;if(!d)return;if(d.e==="aggTrade")trade(+d.p,d.T);else if(d.k)upsert(d.k.i,d.k)}catch(_){}};
-  ws.onclose=()=>{if(!op)wsI++;conn("","يعيد الاتصال…");startPoll();setTimeout(connect,retry);retry=Math.min(retry*2,30000)}}
-function startPoll(){if(pollT)return;pollT=setInterval(async()=>{if(tdOn){try{const b=await getJSON("/api/v3/ticker/price?symbol="+SYM);trade(+b.price,Date.now())}catch(_){}return}
-  if(await loadAll()){drawView(false);compute();if(!ws)connect()}},tdOn?5000:10000)}
-setInterval(async()=>{if(tdOn&&document.visibilityState==="visible"){try{await calib()}catch(_){}}},240000);
-setInterval(async()=>{if(tdOn&&document.visibilityState==="visible"){await loadAll();drawView(false);compute()}},1800000);
+let busy=false,last1=0,last15=0,lastErr="";
+async function load(iv){derive()}
+const every1=()=>{const u=credits();return u<680?60000:u<770?300000:Infinity};
+// keep 15m/1h current between full refreshes by folding the latest 1m candles into them
+function patchUp(){const m=bars["15m"];if(!m||!m.length)return;for(const[iv,sec] of [["1h",3600]]){const a=bars[iv];if(!a||!a.length)continue;
+  const L=a[a.length-1];const add=agg(m.filter(x=>x.t>=L.t),sec);for(const nb of add){const z=a[a.length-1];if(nb.t===z.t){a[a.length-1]=nb}else if(nb.t>z.t){a.push(nb)}}}}
+async function refresh(force){if(!tdKey||busy)return false;const now=Date.now(),e1=every1();
+  if(!force&&e1===Infinity){conn("err","خلص الحد اليومي");tdMsg("خلص حد Twelve Data المجاني لليوم (800). يرجع يشتغل الساعة 3 الفجر ببغداد. جارت TradingView يبقى شغال.");return false}
+  const jobs=[];busy=true;
+  if(force||now-last1>=e1-5000)jobs.push(loadTD("15m").then(()=>{last1=Date.now()}));
+  if(force||now-last15>=1795000)jobs.push(loadTD("1h").then(()=>{last15=Date.now()}));
+  if(!jobs.length){busy=false;return false}
+  try{await Promise.all(jobs);patchUp();derive();lastErr="";conn("on","بيانات حقيقية");
+    tdMsg("✓ متصل بـ Twelve Data: شموع وأسعار اليورو دولار الحقيقية، بدون بينانس. التحليل يتحدث "+(every1()<=60000?"كل دقيقة":"كل 5 دقائق (قربنا من حد اليوم)")+". المستخدم اليوم: "+credits()+" من 800.");return true}
+  catch(e){lastErr=e.message;conn("err","تعذر التحديث");tdMsg("ما اشتغل Twelve Data ("+e.message+"). تأكد من المفتاح، أو إن الحد اليومي (800) ما خلص.");return false}
+  finally{busy=false}}
+async function boot(){if(!tdKey){conn("err","يحتاج مفتاح");tdMsg("حط مفتاح Twelve Data المجاني حتى تشتغل البيانات الحقيقية.");msg("حط مفتاح Twelve Data بالإعدادات جوه حتى يشتغل التحليل.");setWait();return}
+  conn("","جاري التحميل…");if(await refresh(true)){msg("");drawView(true);compute()}else{msg("ما اشتغلت البيانات. شوف رسالة الإعدادات جوه.")}}
+function setWait(){$("ttl").textContent="بانتظار مفتاح Twelve Data";$("sub").textContent="";$("gen").textContent=""}
+setInterval(async()=>{if(document.visibilityState!=="visible"||!tdKey)return;if(await refresh(false)){drawView(false);compute()}},5000);
+document.addEventListener("visibilitychange",async()=>{if(document.visibilityState==="visible"&&tdKey&&await refresh(false)){drawView(false);compute()}});
+const STEP={"1m":60,"5m":300,"15m":900,"1h":3600,"4h":14400,"1d":86400};
 function frame(){const now=Date.now();$("clk").textContent=" · "+new Date(now+OFF*1000).toISOString().slice(11,19);
-  if(dirty){dirty=false;derive();if(mode==="pa"&&bars[view]&&bars[view].length)cs.update(cd(bars[view].at(-1)));compute()}}
+  const e1=every1();const nx=last1&&e1!==Infinity?Math.max(0,Math.ceil((last1+e1-now)/1000)):null;$("nxt").textContent=nx==null?"":"التحليل الجاي بعد "+Math.floor(nx/60)+":"+String(nx%60).padStart(2,"0")}
 setInterval(frame,1000);
 
 // session ribbon (Baghdad day, 15-min slots)
@@ -329,8 +362,8 @@ function ribbon(){const now=Date.now();const bp=tzParts(now,"Asia/Baghdad");cons
 // main compute
 function compute(){
   const now=Date.now(),a=bars[view],m15=bars["15m"],h1=bars["1h"],d1=bars["1d"];
-  if(a&&a.length){const L=a.at(-1);$("px").textContent=f5(L.c);const day=d1&&d1.at(-1);if(day){const ch=(L.c-day.o)*1e4;const c=$("chg");c.textContent=pips(ch)+" نقطة اليوم";c.className="num "+(ch>=0?"up":"dn")}}
-  const px=m15&&m15.length?m15.at(-1).c:a&&a.length?a.at(-1).c:null;
+  {const m1=bars["15m"];const L=m1&&m1.length?m1.at(-1):a&&a.length?a.at(-1):null;if(L){$("px").textContent=f5(L.c);const day=d1&&d1.at(-1);if(day){const ch=(L.c-day.o)*1e4;const c=$("chg");c.textContent=pips(ch)+" نقطة اليوم";c.className="num "+(ch>=0?"up":"dn")}}}
+  const px=m15&&m15.length?m15.at(-1).c:null;
   const lv=levels(d1,m15,now);if(mode==="pa")setLines(lv);
   const s1=structure(h1,3),s15=structure(m15,3),ses=session(now);
   // recent 15m events: structure + sweeps of today's key levels
@@ -341,12 +374,12 @@ function compute(){
   const recent=ev15.filter(e=>m15&&e.i>=m15.length-8).at(-1)||null;
   const v=verdict(s1,s15,recent,ses);lastV=v;
   // verdict card
-  const mv=movement(bars["1m"])||{st:0};lastMv=mv;
+  const mv=movement(bars["15m"],8,6)||{st:0};lastMv=mv;
   const ver=$("ver");ver.className="card ver "+(mv.st>0?"b":mv.st<0?"s":"n");
   $("ttl").textContent=mv.st>0?"السعر بلش يصعد":mv.st<0?"السعر بلش ينزل":"السعر متذبذب، انتظر";
   $("arw").style.transform=mv.st<0?"rotate(180deg)":mv.st===0?"rotate(90deg)":"none";
   const hm=t=>new Date((t+OFF)*1000).toISOString().slice(11,16);
-  $("sub").innerHTML=mv.st?"<span class=mu>من الساعة</span> <b class=num>"+hm(mv.t)+"</b> · <b class='num "+(mv.move>=0?"up":"dn")+"'>"+pips(mv.move)+"</b> نقطة · <span class=num>"+mv.speed.toFixed(1)+"</span> نقطة/دقيقة<br><span class=mu>الحركة تنلغي إذا سكّرت شمعة الدقيقة "+(mv.st>0?"جوه":"فوگ")+"</span> <b class=num>"+f5(mv.inv)+"</b>":"<span class=mu>ما أكو كسر واضح لأعلى أو أدنى آخر 10 دقائق</span>";
+  $("sub").innerHTML=mv.st?"<span class=mu>من الساعة</span> <b class=num>"+hm(mv.t)+"</b> · <b class='num "+(mv.move>=0?"up":"dn")+"'>"+pips(mv.move)+"</b> نقطة · <span class=num>"+mv.speed.toFixed(1)+"</span> نقطة/دقيقة<br><span class=mu>الحركة تنلغي إذا سكّرت شمعة الربع ساعة "+(mv.st>0?"جوه":"فوگ")+"</span> <b class=num>"+f5(mv.inv)+"</b>":"<span class=mu>ما أكو كسر واضح لأعلى أو أدنى آخر ساعتين</span>";
   const g=s1?s1.trend:0;$("gen").innerHTML="الاتجاه العام (ساعة): <b class='"+(g>0?"up":g<0?"dn":"")+"'>"+(g>0?"صاعد":g<0?"نازل":"غير محدد")+"</b>"+(mv.st&&g?(mv.st===g?" · <b class=up>الحركة ويا الاتجاه ✓</b>":" · <b class=wn>الحركة عكس الاتجاه (تصحيح أو ارتداد)</b>"):"");
   const why=v.why.slice();if(recent)why.push(evText(recent)+" ("+ago(recent.t)+")");
   if(px!=null){const near=[["أعلى أمس",lv.pdh],["أدنى أمس",lv.pdl],["آسيا أعلى",lv.ah],["آسيا أدنى",lv.al]].filter(x=>x[1]!=null&&Math.abs(x[1]-px)*1e4<=5);
@@ -369,12 +402,24 @@ function compute(){
   // indicators (reference)
   const sc={};for(const k of SIG)sc[k]=tfScore(bars[k]);const ind=combine(sc,fund);
   if(ind){$("bp").textContent=ind.buy+"%";$("sp").textContent=ind.sell+"%";$("bbar").style.width=ind.buy+"%"}
+  // liquidity map
+  let show=[];if(px!=null&&m15&&m15.length){const P=pools(m15,3,400);const up=P.filter(p=>!p.t1&&p.side>0&&p.v>px).sort((x,y)=>x.v-y.v).slice(0,3);
+    const dn=P.filter(p=>!p.t1&&p.side<0&&p.v<px).sort((x,y)=>y.v-x.v).slice(0,3);const today=d1&&d1.length?d1.at(-1).t:0;
+    const sw=P.filter(p=>p.t1&&p.t1>=today).sort((x,y)=>y.t1-x.t1).slice(0,3);show=up.concat(dn,sw);
+    const rows=up.slice().reverse().concat(dn,sw);
+    $("lqt").innerHTML=rows.length?rows.map(p=>{const d=(p.v-px)*1e4;return"<tr><td class='"+(p.t1?"mu":p.side>0?"lqu":"lqd")+"'>"+(p.side>0?"فوگ القمم":"تحت القيعان")+(p.n>1?" <span class=tag>×"+p.n+(p.side>0?" قمم متساوية":" قيعان متساوية")+"</span>":"")+"</td><td class='n num'>"+f5(p.v)+"</td><td class='n num "+(d>=0?"up":"dn")+"'>"+pips(d)+"</td><td class='"+(p.t1?"wn":"")+"'>"+(p.t1?"اتسحبت "+new Date((p.t1+OFF)*1000).toISOString().slice(11,16):"نشطة")+"</td></tr>"}).join(""):"<tr><td colspan=4 class=mu>ما أكو مناطق سيولة واضحة</td></tr>"}
+  {const ph=liqPhase(now).k;const PHT={lopen:"افتتاح لندن: السيولة الحقيقية بلشت، وهذا أكثر وقت يصير بي سحب سيولة",lon:"جلسة لندن: سيولة عالية",lunch:"استراحة لندن: السيولة تنخفض والسوق يتذبذب",ovl:"تداخل لندن ونيويورك: أعلى سيولة باليوم",nyaft:"بعد إغلاق لندن: السيولة تنخفض تدريجياً",low:"سيولة ضعيفة: حركة بطيئة وكسرات كاذبة",off:"السوق مسكّر"};
+    const bp=tzParts(now,"Asia/Baghdad");const st0=now-((bp.h*60+bp.m)*60000);let s0=null,e0=null;
+    for(let i=0;i<96;i++){const t=st0+i*900000,lp=tzParts(t,"Europe/London"),Lm=lp.h*60+lp.m;if(s0==null&&Lm>=480&&Lm<495)s0=t;if(e0==null&&Lm>=960&&Lm<975)e0=t}
+    const hmB=t=>{const p=tzParts(t,"Asia/Baghdad");return String(p.h).padStart(2,"0")+":"+String(p.m).padStart(2,"0")};
+    $("liqt").innerHTML="<b>السيولة الحقيقية اليوم:</b> تبدي <span class=num>"+(s0?hmB(s0):"—")+"</span> وتنتهي <span class=num>"+(e0?hmB(e0):"—")+"</span> بتوقيت بغداد (افتتاح لندن لإغلاقها)، وأعلاها وقت تداخل نيويورك.<br>هسه: "+PHT[ph]}
+  drawLiq(show,px);
   marks(lv,v);ribbon()}
 function evText(e){const K={pdh:"أعلى أمس",pdl:"أدنى أمس",ah:"أعلى آسيا",al:"أدنى آسيا"};
   if(e.kind=="sweep")return"سحب سيولة "+(e.dir>0?"تحت ":"فوگ ")+K[e.key]+" ("+(e.dir>0?"ميل للصعود":"ميل للنزول")+")";
   return(e.kind=="choch"?"انعكاس الاتجاه ":"كسر هيكل ")+(e.dir>0?"لفوگ":"لجوه")}
 function marks(lv,v){if(mode!=="pa")return;const a=bars[view];if(!a||!a.length){cs.setMarkers([]);return}
-  const intr=["1m","5m","15m","1h"].includes(view);let ev=[];
+  const intr=["15m","1h"].includes(view);let ev=[];
   if(intr){const s=structure(a,3);if(s)ev=s.ev.slice(-4);const today=bars["1d"]&&bars["1d"].length?bars["1d"].at(-1).t:0;const fd=a.findIndex(x=>x.t>=today);
     let sw=[];if(fd>=0)sw=sw.concat(sweeps(a,[{key:"pdh",v:lv.pdh},{key:"pdl",v:lv.pdl}],fd));
     if(lv.asiaEnd){const fa=a.findIndex(x=>x.t>=lv.asiaEnd);if(fa>=0)sw=sw.concat(sweeps(a,[{key:"ah",v:lv.ah},{key:"al",v:lv.al}],fa))}
@@ -401,18 +446,13 @@ $("tabs").addEventListener("click",async e=>{const b=e.target.closest("button");
   if(!bars[view]){msg("جاري تحميل البيانات…");try{await load(view)}catch(_){msg("تعذر تحميل هذا الفريم");return}}drawView(true);compute()});
 $("fund").value=String(fund);$("fund").addEventListener("change",e=>{fund=+e.target.value;save();compute()});
 $("off").value=String(plat);$("off").addEventListener("change",e=>{plat=+e.target.value;save();compute()});
-let lastFull=Date.now();
-document.addEventListener("visibilitychange",async()=>{if(document.visibilityState!="visible")return;
-  if(tdOn){try{await calib()}catch(_){}if(Date.now()-lastFull>600000){lastFull=Date.now();await loadAll()}drawView(false);compute()}
-  else if(await loadAll()){drawView(false);compute()}if(!ws||ws.readyState>1)connect()});
 setInterval(()=>{if(bars["15m"])compute();else ribbon()},15000);
 ribbon();
 initTV();
 try{if(localStorage.getItem("eu-mode")==="pa")setMode("pa")}catch(_){}
 $("tdk").value=tdKey;
-$("tds").onclick=async()=>{tdKey=$("tdk").value.trim();try{localStorage.setItem("eu-td",tdKey)}catch(_){}
-  if(!(await startTD()))await loadAll();lastFull=Date.now();drawView(true);compute();if(!ws)connect()};
-(async()=>{if(!(await startTD())){if(!(await loadAll())){startPoll();return}}msg("");drawView(true);compute();connect()})();
+$("tds").onclick=async()=>{tdKey=$("tdk").value.trim();try{localStorage.setItem("eu-td",tdKey)}catch(_){}last1=0;last15=0;await boot()};
+boot();
 }
 </script>
 </body>
