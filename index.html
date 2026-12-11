@@ -128,6 +128,8 @@ td.n{text-align:end}
 .pc{display:flex;justify-content:space-between;font-size:14px}
 .fr{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
 .fr label{font-size:13px;color:var(--mute)}
+input#tdk{height:44px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;flex:1 1 200px;direction:ltr}
+.btn{height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);font:600 15px "IBM Plex Sans Arabic",sans-serif;cursor:pointer}
 select{height:44px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;flex:1 1 200px}
 .note{font-size:12px;color:var(--mute);margin:12px 2px 0}
 </style>
@@ -145,9 +147,13 @@ select{height:44px;font-size:16px;border-radius:10px;border:1px solid var(--line
   <section class="card"><h2>الإعدادات</h2>
     <div class="fr"><label for="off">توقيت منصتك</label>
       <select id="off"><option value="2">UTC+2 (ساعة ورا بغداد)</option><option value="3">UTC+3 (نفس بغداد)</option></select></div>
-    <p class="note" style="margin-top:8px">يستخدم بس لربط الساعة الحالية بسجلك، لأن أوقات صفقاتك بالسجل بتوقيت المنصة.</p></section>
+    <p class="note" style="margin-top:8px">يستخدم بس لربط الساعة الحالية بسجلك، لأن أوقات صفقاتك بالسجل بتوقيت المنصة.</p>
+    <div class="fr"><label for="tdk">مفتاح Twelve Data</label>
+      <input id="tdk" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="الصق المفتاح هنا">
+      <button id="tds" class="btn">حفظ</button></div>
+    <p class="note" id="tdst" style="margin-top:6px"></p></section>
 </div>
-<p class="note">"بلش يصعد/ينزل" معناها السعر سكّر شمعة دقيقة فوگ أعلى (أو جوه أدنى) سعر بآخر 10 دقائق، وتنلغي أول ما يسكّر راجع ورا آخر قيعان (أو قمم) قريبة. الاتجاه العام يعتمد على السعر نفسه: قمم وقيعان مؤكدة بـ3 شموع، وكسر بإغلاق شمعة، وسحب سيولة (ذيل يطلع برا المستوى والشمعة تسكّر راجعة). أوقات الجلسات تنحسب بساعة لندن ونيويورك، فتتعدل ويا التوقيت الصيفي. الجارت الحقيقي من TradingView. أما التحليل فيعتمد على بيانات EUR/USDT ببينانس، لأنها الوحيدة المجانية اللي توصل للصفحة لحظياً. شموع 4 ساعات واليومي مضبوطة على توقيت MT5 (اليوم يبدي ويا إغلاق نيويورك)، وشموع العطلة مشالة. وأسعار المستويات ممكن تختلف كم نقطة عن منصتك، فاعتمد على المسافة بالنقاط. هذي أداة قراءة للسوق، مو توصية ولا ضمان.</p>
+<p class="note">"بلش يصعد/ينزل" معناها السعر سكّر شمعة دقيقة فوگ أعلى (أو جوه أدنى) سعر بآخر 10 دقائق، وتنلغي أول ما يسكّر راجع ورا آخر قيعان (أو قمم) قريبة. الاتجاه العام يعتمد على السعر نفسه: قمم وقيعان مؤكدة بـ3 شموع، وكسر بإغلاق شمعة، وسحب سيولة (ذيل يطلع برا المستوى والشمعة تسكّر راجعة). أوقات الجلسات تنحسب بساعة لندن ونيويورك، فتتعدل ويا التوقيت الصيفي. الجارت الحقيقي من TradingView. وجارت التحليل ياخذ شموعه من Twelve Data (يورو دولار حقيقي) إذا حطيت المفتاح، والتحديث كل ثانية من بينانس بعد تصحيحه على السعر الحقيقي. وبدون مفتاح يرجع لبيانات EUR/USDT ببينانس. شموع 4 ساعات واليومي مضبوطة على توقيت MT5 (اليوم يبدي ويا إغلاق نيويورك)، وشموع العطلة مشالة. وأسعار المستويات ممكن تختلف كم نقطة عن منصتك، فاعتمد على المسافة بالنقاط. هذي أداة قراءة للسوق، مو توصية ولا ضمان.</p>
 </div>
 
 <script src="https://s3.tradingview.com/tv.js"></script>
@@ -241,6 +247,14 @@ const SIG=["5m","15m","1h","4h"];
 const REST=["https://data-api.binance.vision","https://api.binance.com","https://api1.binance.com"];
 const WSS=["wss://data-stream.binance.vision/stream","wss://stream.binance.com:9443/stream"];
 const bars={};let view="15m",fund=0,plat=2,lastV=null,mode="tv",lastMv={st:0};
+let tdKey="",tdOn=false,off=null,lastBn=null;try{tdKey=localStorage.getItem("eu-td")||""}catch(_){}
+const TDI={"1m":"1min","5m":"5min","15m":"15min","1h":"1h"};
+async function td(p){const r=await fetch("https://api.twelvedata.com"+p+(p.includes("?")?"&":"?")+"apikey="+encodeURIComponent(tdKey),{cache:"no-store"});const j=await r.json();if(!j||j.status==="error"||j.code)throw new Error((j&&j.message)||"خطأ من Twelve Data");return j}
+const tdTime=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})(?: (\d{2}):(\d{2}):(\d{2}))?$/.exec(s);return m?Date.UTC(+m[1],m[2]-1,+m[3],+(m[4]||0),+(m[5]||0),+(m[6]||0))/1000:NaN};
+async function loadTD(iv){const j=await td("/time_series?symbol=EUR/USD&interval="+TDI[iv]+"&outputsize="+(iv==="1h"?2000:800)+"&timezone=UTC&order=asc");
+  const v=(j.values||[]).map(x=>({t:tdTime(x.datetime),o:+x.open,h:+x.high,l:+x.low,c:+x.close})).filter(b=>isFinite(b.t)&&!isWk(b.t));if(!v.length)throw new Error("ما رجعت شموع");bars[iv]=v}
+async function calib(){const [t,b]=await Promise.all([td("/price?symbol=EUR/USD"),getJSON("/api/v3/ticker/price?symbol="+SYM)]);const o=+t.price-(+b.price);if(isFinite(o))off=o}
+const tdMsg=t=>{$("tdst").textContent=t};
 try{const s=JSON.parse(localStorage.getItem("eu-pa")||"{}");if(s.view&&TFS.some(t=>t[0]==s.view))view=s.view;if(typeof s.fund=="number")fund=s.fund;if(s.plat==2||s.plat==3)plat=s.plat}catch(e){}
 const save=()=>{try{localStorage.setItem("eu-pa",JSON.stringify({view,fund,plat}))}catch(e){}};
 const $=id=>document.getElementById(id);
@@ -270,6 +284,7 @@ async function getJSON(p){let err;for(const h of REST){try{const r=await fetch(h
 const kb=k=>({t:k[0]/1000,o:+k[1],h:+k[2],l:+k[3],c:+k[4]});
 function isWk(ts){const p=tzParts(ts*1000,"America/New_York"),N=p.h*60+p.m;return p.wd==="Sat"||(p.wd==="Sun"&&N<1020)||(p.wd==="Fri"&&N>=1020)}
 async function load(iv){if(iv==="4h"||iv==="1d"){derive();return}
+  if(tdOn){await loadTD(iv);return}
   let d=await getJSON("/api/v3/klines?symbol="+SYM+"&interval="+iv+"&limit="+(iv==="1h"?1000:800));
   if(iv==="1h"&&d.length){try{const o=await getJSON("/api/v3/klines?symbol="+SYM+"&interval=1h&limit=1000&endTime="+(d[0][0]-1));d=o.concat(d)}catch(_){}}
   bars[iv]=d.map(kb).filter(b=>!isWk(b.t))}
@@ -278,12 +293,17 @@ function derive(){const h=bars["1h"];if(!h||!h.length)return;for(const[iv,len] o
   for(const b of h){const p=tzParts(b.t*1000,"America/New_York");const sh=(p.h*60+p.m+420)%1440;const st=b.t-((sh%len)*60);
     if(!cur||cur.t!==st){cur={t:st,o:b.o,h:b.h,l:b.l,c:b.c};out.push(cur)}else{cur.h=Math.max(cur.h,b.h);cur.l=Math.min(cur.l,b.l);cur.c=b.c}}
   bars[iv]=out}}
-async function loadAll(){const need=["1h",...new Set(["1m","5m","15m",view].filter(x=>x!=="4h"&&x!=="1d"&&x!=="1h"))];const r=await Promise.allSettled(need.map(load));derive();
+async function startTD(){if(!tdKey){tdOn=false;tdMsg("الشموع حالياً من بينانس (تقريبية). حط مفتاح Twelve Data حتى تصير مطابقة لـ TradingView.");return}
+  tdMsg("جاري الاتصال بـ Twelve Data…");tdOn=true;
+  try{await calib();await Promise.all(["1h","1m","5m","15m"].map(loadTD));derive();tdMsg("✓ الشموع من سعر اليورو دولار الحقيقي (Twelve Data)، والتحديث اللحظي متصحح عليه. فرق بينانس الحالي: "+(off*1e4).toFixed(1)+" نقطة.");return true}
+  catch(e){tdOn=false;off=null;tdMsg("ما اشتغل Twelve Data ("+e.message+"). رجعت لبيانات بينانس. تأكد من المفتاح، أو إن الحد اليومي ما خلص.");return false}}
+async function loadAll(){if(tdOn&&bars["1h"]){try{await Promise.all(["1h","1m","5m","15m"].map(loadTD));derive();return true}catch(e){tdMsg("تعذر تحديث شموع Twelve Data ("+e.message+")، الصفحة تكمل بالتحديث اللحظي.");return true}}
+  const need=["1h",...new Set(["1m","5m","15m",view].filter(x=>x!=="4h"&&x!=="1d"&&x!=="1h"))];const r=await Promise.allSettled(need.map(load));derive();
   if(r.every(x=>x.status=="rejected")){conn("err","تعذر الاتصال");msg("ما گدرت أجيب البيانات. تأكد من الإنترنت، أو إن الصفحة مفتوحة من رابط بالمتصفح مو من داخل تطبيق.");return false}return true}
-function upsert(iv,k){const a=bars[iv];if(!a)return;const b={t:k.t/1000,o:+k.o,h:+k.h,l:+k.l,c:+k.c};const L=a[a.length-1];
+function upsert(iv,k){if(tdOn)return;const a=bars[iv];if(!a)return;const b={t:k.t/1000,o:+k.o,h:+k.h,l:+k.l,c:+k.c};const L=a[a.length-1];
   if(isWk(b.t))return;if(L&&L.t===b.t)a[a.length-1]=b;else if(!L||b.t>L.t){a.push(b);if(a.length>2100)a.shift()}else return;dirty=true}
 const STEP={"1m":60,"5m":300,"15m":900,"1h":3600,"4h":14400,"1d":86400};let dirty=false,lastTick=0;
-function trade(p,T){const ts=T/1000;if(isWk(ts))return;lastTick=Date.now();for(const iv in bars){if(iv==="4h"||iv==="1d")continue;const a=bars[iv];if(!a||!a.length)continue;const L=a[a.length-1],st=STEP[iv],t0=Math.floor(ts/st)*st;
+function trade(p,T){lastBn=p;if(tdOn){if(off==null)return;p=Math.round((p+off)*1e5)/1e5}const ts=T/1000;if(isWk(ts))return;lastTick=Date.now();for(const iv in bars){if(iv==="4h"||iv==="1d")continue;const a=bars[iv];if(!a||!a.length)continue;const L=a[a.length-1],st=STEP[iv],t0=Math.floor(ts/st)*st;
   if(t0===L.t){L.c=p;if(p>L.h)L.h=p;if(p<L.l)L.l=p}else if(t0>L.t){a.push({t:t0,o:p,h:p,l:p,c:p});if(a.length>2100)a.shift()}}dirty=true}
 let ws=null,wsI=0,retry=1000,pollT=null;
 function connect(){try{ws&&ws.close()}catch(e){}
@@ -291,7 +311,10 @@ function connect(){try{ws&&ws.close()}catch(e){}
   ws.onopen=()=>{op=true;retry=1000;conn("on","مباشر");if(pollT){clearInterval(pollT);pollT=null}};
   ws.onmessage=e=>{try{const m=JSON.parse(e.data),d=m.data;if(!d)return;if(d.e==="aggTrade")trade(+d.p,d.T);else if(d.k)upsert(d.k.i,d.k)}catch(_){}};
   ws.onclose=()=>{if(!op)wsI++;conn("","يعيد الاتصال…");startPoll();setTimeout(connect,retry);retry=Math.min(retry*2,30000)}}
-function startPoll(){if(pollT)return;pollT=setInterval(async()=>{if(await loadAll()){drawView(false);compute();if(!ws)connect()}},10000)}
+function startPoll(){if(pollT)return;pollT=setInterval(async()=>{if(tdOn){try{const b=await getJSON("/api/v3/ticker/price?symbol="+SYM);trade(+b.price,Date.now())}catch(_){}return}
+  if(await loadAll()){drawView(false);compute();if(!ws)connect()}},tdOn?5000:10000)}
+setInterval(async()=>{if(tdOn&&document.visibilityState==="visible"){try{await calib()}catch(_){}}},240000);
+setInterval(async()=>{if(tdOn&&document.visibilityState==="visible"){await loadAll();drawView(false);compute()}},1800000);
 function frame(){const now=Date.now();$("clk").textContent=" · "+new Date(now+OFF*1000).toISOString().slice(11,19);
   if(dirty){dirty=false;derive();if(mode==="pa"&&bars[view]&&bars[view].length)cs.update(cd(bars[view].at(-1)));compute()}}
 setInterval(frame,1000);
@@ -378,12 +401,18 @@ $("tabs").addEventListener("click",async e=>{const b=e.target.closest("button");
   if(!bars[view]){msg("جاري تحميل البيانات…");try{await load(view)}catch(_){msg("تعذر تحميل هذا الفريم");return}}drawView(true);compute()});
 $("fund").value=String(fund);$("fund").addEventListener("change",e=>{fund=+e.target.value;save();compute()});
 $("off").value=String(plat);$("off").addEventListener("change",e=>{plat=+e.target.value;save();compute()});
-document.addEventListener("visibilitychange",async()=>{if(document.visibilityState=="visible"&&await loadAll()){drawView(false);compute();if(!ws||ws.readyState>1)connect()}});
+let lastFull=Date.now();
+document.addEventListener("visibilitychange",async()=>{if(document.visibilityState!="visible")return;
+  if(tdOn){try{await calib()}catch(_){}if(Date.now()-lastFull>600000){lastFull=Date.now();await loadAll()}drawView(false);compute()}
+  else if(await loadAll()){drawView(false);compute()}if(!ws||ws.readyState>1)connect()});
 setInterval(()=>{if(bars["15m"])compute();else ribbon()},15000);
 ribbon();
 initTV();
 try{if(localStorage.getItem("eu-mode")==="pa")setMode("pa")}catch(_){}
-(async()=>{if(await loadAll()){msg("");drawView(true);compute();connect()}else startPoll()})();
+$("tdk").value=tdKey;
+$("tds").onclick=async()=>{tdKey=$("tdk").value.trim();try{localStorage.setItem("eu-td",tdKey)}catch(_){}
+  if(!(await startTD()))await loadAll();lastFull=Date.now();drawView(true);compute();if(!ws)connect()};
+(async()=>{if(!(await startTD())){if(!(await loadAll())){startPoll();return}}msg("");drawView(true);compute();connect()})();
 }
 </script>
 </body>
